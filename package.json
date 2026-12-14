@@ -1,7 +1,12 @@
 {
   "name": "api-perfil-house",
   "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
   "dependencies": {
-    "@napi-rs/canvas": "^0.1.52"
+    "@napi-rs/canvas": "^0.1.52",
+    "express": "^4.19.2"
   }
 }
