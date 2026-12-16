@@ -2,9 +2,13 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 
 const DISCORD_CDN = 'https://cdn.' + 'discordapp.com';
 const AVATAR_PADRAO = `${DISCORD_CDN}/embed/avatars/0.png`;
-const EMOJI_CAKE = `${DISCORD_CDN}/emojis/1579027740848562218.png`;
-const EMOJI_SMUG = `${DISCORD_CDN}/emojis/1579742347627864084.png`;
-const EMOJI_SOB = `${DISCORD_CDN}/emojis/1579027742777942056.png`;
+
+// Emojis da House
+const EMOJI_CAKE  = `${DISCORD_CDN}/emojis/1579027740848562218.png`;
+const EMOJI_PAW   = `${DISCORD_CDN}/emojis/1579028048446099589.png`; // Staff
+const EMOJI_SMUG  = `${DISCORD_CDN}/emojis/1579742347627864084.png`;
+const EMOJI_SOB   = `${DISCORD_CDN}/emojis/1579027742777942056.png`;
+const EMOJI_PLUSH = `${DISCORD_CDN}/emojis/1579028037129740489.png`;
 
 export default async function handler(req, res) {
   try {
@@ -13,7 +17,10 @@ export default async function handler(req, res) {
       avatar = AVATAR_PADRAO,
       cakes = '0',
       rank = '?',
+      titulo = '',
       sobremim = 'Olá! Amo o própolis :3',
+      staff = 'false',
+      bg = '',
       fundo = ''
     } = req.query;
 
@@ -22,10 +29,12 @@ export default async function handler(req, res) {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
 
-    // 1. Fundo: usa imagem personalizada se enviada na URL, senão desenha o fundo "Vazio :("
-    if (fundo && fundo.startsWith('http')) {
+    const urlFundo = bg || fundo;
+
+    // 1. Plano de Fundo (&bg= customizado ou padrão "Vazio :(")
+    if (urlFundo && urlFundo.startsWith('http')) {
       try {
-        const bgImg = await loadImage(fundo);
+        const bgImg = await loadImage(urlFundo);
         ctx.drawImage(bgImg, 0, 0, width, height);
       } catch {
         await desenharFundoVazio(ctx, width, height);
@@ -34,8 +43,12 @@ export default async function handler(req, res) {
       await desenharFundoVazio(ctx, width, height);
     }
 
-    // 2. Placa branca superior com degrau diagonal estilo Loritta
+    // 2. Placa branca superior com sombra suave estilo Loritta
     ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 5;
+
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.lineTo(width, 0);
@@ -46,6 +59,7 @@ export default async function handler(req, res) {
     ctx.closePath();
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
+    ctx.restore();
 
     // 3. Avatar no canto superior esquerdo
     let avatarImg;
@@ -54,6 +68,7 @@ export default async function handler(req, res) {
     } catch {
       avatarImg = await loadImage(AVATAR_PADRAO);
     }
+
     ctx.save();
     ctx.beginPath();
     ctx.arc(65, 65, 45, 0, Math.PI * 2);
@@ -69,48 +84,77 @@ export default async function handler(req, res) {
     ctx.arc(65, 65, 45, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 4. Nome, Cakes e Ranking ao lado do Avatar
+    // 4. Nome limpo (sem selo VIP), Cakes com Gradiente Avermelhado + Brilho e Ranks
     ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 30px Sans';
-    ctx.fillText(nome.slice(0, 24), 125, 50);
+    ctx.fillText(nome.slice(0, 24), 125, 48);
 
-    ctx.fillStyle = '#FF8C00';
-    ctx.font = 'bold 20px Sans';
-    ctx.fillText(`${cakes} Cakes`, 125, 78);
+    // Cakes com gradiente avermelhado/coral e brilho suave
+    const textoCakes = `${cakes} Cakes`;
+    ctx.font = 'bold 21px Sans';
+    const larguraCakes = ctx.measureText(textoCakes).width;
 
+    const gradCakes = ctx.createLinearGradient(125, 58, 125 + larguraCakes, 82);
+    gradCakes.addColorStop(0, '#D90429'); // Vermelho intenso
+    gradCakes.addColorStop(0.5, '#EF233C'); // Vermelho vibrante
+    gradCakes.addColorStop(1, '#FF758F'); // Coral avermelhado claro
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(239, 35, 60, 0.55)';
+    ctx.shadowBlur = 10;
+    ctx.fillStyle = gradCakes;
+    ctx.fillText(textoCakes, 125, 77);
+    ctx.restore();
+
+    // Exibição do Ranking + Rank/Título da House
+    const rankTexto = titulo ? `Ranking: #${rank} • ${titulo}` : `Ranking: #${rank} (${obterRankPorCakes(Number(cakes))})`;
     ctx.fillStyle = '#555555';
     ctx.font = 'bold 16px Sans';
-    ctx.fillText(`Ranking: #${rank}`, 125, 102);
+    ctx.fillText(rankTexto, 125, 102);
 
-    // 5. Linha cinza claro SUPERIOR separando o Ranking das Insígnias
+    // 5. Linha cinza claro SUPERIOR (encosta apenas no contorno da placa branca)
     ctx.beginPath();
     ctx.moveTo(0, 122);
-    ctx.lineTo(295, 122);
-    ctx.lineTo(340, 72);
-    ctx.lineTo(width, 72);
-    ctx.strokeStyle = '#DCDCDC';
+    ctx.lineTo(365, 122);
+    ctx.strokeStyle = '#E0E0E0';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Texto "Insígnias:" bem recuado para a esquerda + Emoji mappy_cake
+    // Texto "Insígnias:" com bastante espaço até os ícones
     ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 18px Sans';
     ctx.fillText('Insígnias:', 18, 156);
 
+    let badgeX = 142; // Bem afastado do texto "Insígnias:"
+
+    // Insígnia padrão (mappy_cake)
     try {
-      const badgeImg = await loadImage(EMOJI_CAKE);
-      ctx.drawImage(badgeImg, 108, 133, 30, 30);
+      const cakeBadge = await loadImage(EMOJI_CAKE);
+      ctx.drawImage(cakeBadge, badgeX, 132, 32, 32);
+      badgeX += 42;
     } catch {
-      ctx.fillText('🧁', 108, 156);
+      ctx.fillText('🧁', badgeX, 156);
+      badgeX += 42;
     }
 
-    // Linha cinza claro INFERIOR fechando a caixa de Insígnias
+    // Insígnia exclusiva de Staff (mappy_paw)
+    const isStaff = ['true', 'sim', '1', 'yes'].includes(String(staff).toLowerCase());
+    if (isStaff) {
+      try {
+        const pawBadge = await loadImage(EMOJI_PAW);
+        ctx.drawImage(pawBadge, badgeX, 132, 32, 32);
+        badgeX += 42;
+      } catch {
+        ctx.fillText('🐾', badgeX, 156);
+        badgeX += 42;
+      }
+    }
+
+    // Linha cinza claro INFERIOR (encosta apenas no contorno da placa branca)
     ctx.beginPath();
     ctx.moveTo(0, 176);
-    ctx.lineTo(295, 176);
-    ctx.lineTo(340, 126);
-    ctx.lineTo(width, 126);
-    ctx.strokeStyle = '#DCDCDC';
+    ctx.lineTo(316, 176);
+    ctx.strokeStyle = '#E0E0E0';
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -123,11 +167,15 @@ export default async function handler(req, res) {
     ctx.strokeStyle = '#FFE135';
     ctx.lineWidth = 4;
     ctx.stroke();
-    ctx.restore();
 
-    // 6. Faixa branca inferior ("Sobre Mim")
+    // 6. Faixa branca inferior ("Sobre Mim") com sombra suave
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = -5;
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 480, width, 120);
+    ctx.restore();
 
     ctx.fillStyle = '#FFE135';
     ctx.fillRect(0, 480, width, 4);
@@ -173,6 +221,15 @@ export default async function handler(req, res) {
   }
 }
 
+// Calcula um Rank automático baseado na quantidade de Cakes (caso &titulo= não seja enviado)
+function obterRankPorCakes(cakes) {
+  if (cakes >= 10000) return 'Realeza da House';
+  if (cakes >= 5000) return 'Confeiteiro Mestre';
+  if (cakes >= 1000) return 'Morador Veterano';
+  if (cakes >= 250) return 'Morador Ativo';
+  return 'Novato';
+}
+
 async function desenharFundoVazio(ctx, width, height) {
   // Base em degradê amarelo banana
   const grad = ctx.createLinearGradient(0, 0, width, height);
@@ -181,56 +238,60 @@ async function desenharFundoVazio(ctx, width, height) {
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Carrega os emojis diretamente pelo ID do Discord
   let smugImg = null;
+  let plushImg = null;
   let sobImg = null;
-  try {
-    smugImg = await loadImage(EMOJI_SMUG);
-  } catch {}
-  try {
-    sobImg = await loadImage(EMOJI_SOB);
-  } catch {}
 
-  // Lota o fundo com mappy_smug em padrão inclinado
-  if (smugImg) {
+  try { smugImg = await loadImage(EMOJI_SMUG); } catch {}
+  try { plushImg = await loadImage(EMOJI_PLUSH); } catch {}
+  try { sobImg = await loadImage(EMOJI_SOB); } catch {}
+
+  // Lota o fundo intercalando mappy_smug e mappy_plush
+  if (smugImg || plushImg) {
     ctx.save();
     ctx.globalAlpha = 0.35;
     const espacoX = 75;
     const espacoY = 75;
-    for (let y = 180; y < 480; y += espacoY) {
+    let contador = 0;
+
+    for (let y = 175; y < 480; y += espacoY) {
       for (let x = 20; x < width; x += espacoX) {
         const offsetX = (Math.floor(y / espacoY) % 2) * 35;
-        if (x + offsetX > 230 && x + offsetX < 540 && y > 280 && y < 380) continue;
+        const posX = x + offsetX;
 
-        ctx.save();
-        ctx.translate(x + offsetX + 24, y + 24);
-        ctx.rotate(-0.2);
-        ctx.drawImage(smugImg, -24, -24, 48, 48);
-        ctx.restore();
+        // Deixa espaço livre no centro para o "Vazio :(" + mappy_sob + mappy_plush
+        if (posX > 220 && posX < 550 && y > 280 && y < 380) continue;
+
+        const imgAtual = (contador % 2 === 0 ? smugImg : plushImg) || smugImg || plushImg;
+        if (imgAtual) {
+          ctx.save();
+          ctx.translate(posX + 24, y + 24);
+          ctx.rotate(contador % 2 === 0 ? -0.2 : 0.2);
+          ctx.drawImage(imgAtual, -24, -24, 48, 48);
+          ctx.restore();
+        }
+        contador++;
       }
     }
     ctx.restore();
   }
 
-  // Caixa suave no meio para destacar o "Vazio :(" + mappy_sob
+  // Centro sem fundo branco: "Vazio :(" + mappy_sob + mappy_plush próximos e flutuando
   ctx.save();
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  ctx.beginPath();
-  ctx.roundRect(245, 305, 310, 65, 20);
-  ctx.fill();
-  ctx.strokeStyle = '#FFE135';
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 2;
 
-  // Texto "Vazio :("
   ctx.fillStyle = '#1E1E1E';
-  ctx.font = 'bold 32px Sans';
-  ctx.fillText('Vazio :(', 280, 349);
+  ctx.font = 'bold 34px Sans';
+  ctx.fillText('Vazio :(', 275, 350);
 
-  // Emoji mappy_sob ao lado do texto
   if (sobImg) {
-    ctx.drawImage(sobImg, 465, 313, 48, 48);
+    ctx.drawImage(sobImg, 405, 314, 48, 48);
+  }
+  if (plushImg) {
+    ctx.drawImage(plushImg, 460, 314, 48, 48);
   }
   ctx.restore();
-      }
-  
+    }
+      
