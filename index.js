@@ -113,6 +113,7 @@ app.get('/loja', (req, res) => {
   res.json(gerarLojaDoDia());
 });
             app.get(['/', '/api/perfil'], async (req, res) => {
+              
     const {
       nome = 'Morador',
       avatar = AVATAR_PADRAO,
