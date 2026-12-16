@@ -1,14 +1,20 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 
+const DISCORD_CDN = 'https://cdn.' + 'discordapp.com';
+const AVATAR_PADRAO = `${DISCORD_CDN}/embed/avatars/0.png`;
+const EMOJI_CAKE = `${DISCORD_CDN}/emojis/1579027740848562218.png`;
+const EMOJI_SMUG = `${DISCORD_CDN}/emojis/1579742347627864084.png`;
+const EMOJI_SOB = `${DISCORD_CDN}/emojis/1579027742777942056.png`;
+
 export default async function handler(req, res) {
   try {
     const {
       nome = 'Morador',
-      avatar = 'https://discordapp.com',
+      avatar = AVATAR_PADRAO,
       cakes = '0',
       rank = '?',
       sobremim = 'Olá! Amo o própolis :3',
-      fundo = 'https://imgur.com'
+      fundo = ''
     } = req.query;
 
     const width = 800;
@@ -16,9 +22,17 @@ export default async function handler(req, res) {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
 
-    // 1. Desenha o fundo (Turma do Problems)
-    const bgImg = await loadImage(fundo);
-    ctx.drawImage(bgImg, 0, 0, width, height);
+    // 1. Fundo: usa imagem personalizada se enviada na URL, senão desenha o fundo "Vazio :("
+    if (fundo && fundo.startsWith('http')) {
+      try {
+        const bgImg = await loadImage(fundo);
+        ctx.drawImage(bgImg, 0, 0, width, height);
+      } catch {
+        await desenharFundoVazio(ctx, width, height);
+      }
+    } else {
+      await desenharFundoVazio(ctx, width, height);
+    }
 
     // 2. Placa branca superior com degrau diagonal estilo Loritta
     ctx.save();
@@ -34,7 +48,12 @@ export default async function handler(req, res) {
     ctx.fill();
 
     // 3. Avatar no canto superior esquerdo
-    const avatarImg = await loadImage(avatar);
+    let avatarImg;
+    try {
+      avatarImg = await loadImage(avatar);
+    } catch {
+      avatarImg = await loadImage(AVATAR_PADRAO);
+    }
     ctx.save();
     ctx.beginPath();
     ctx.arc(65, 65, 45, 0, Math.PI * 2);
@@ -50,7 +69,7 @@ export default async function handler(req, res) {
     ctx.arc(65, 65, 45, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 4. Nome, Cakes (alaranjado) e Ranking ao lado do Avatar
+    // 4. Nome, Cakes e Ranking ao lado do Avatar
     ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 30px Sans';
     ctx.fillText(nome.slice(0, 24), 125, 50);
@@ -63,28 +82,29 @@ export default async function handler(req, res) {
     ctx.font = 'bold 16px Sans';
     ctx.fillText(`Ranking: #${rank}`, 125, 102);
 
-    // 5. Linhas cinza claro (#DCDCDC) acompanhando a diagonal até o final
+    // 5. Linha cinza claro SUPERIOR separando o Ranking das Insígnias
     ctx.beginPath();
-    ctx.moveTo(0, 124);
-    ctx.lineTo(295, 124);
-    ctx.lineTo(340, 74);
-    ctx.lineTo(width, 74);
+    ctx.moveTo(0, 122);
+    ctx.lineTo(295, 122);
+    ctx.lineTo(340, 72);
+    ctx.lineTo(width, 72);
     ctx.strokeStyle = '#DCDCDC';
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Texto "Insígnias:" + Emoji mappy_cake em tamanho razoável (32x32)
+    // Texto "Insígnias:" bem recuado para a esquerda + Emoji mappy_cake
     ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 18px Sans';
-    ctx.fillText('Insígnias:', 20, 158);
+    ctx.fillText('Insígnias:', 18, 156);
 
     try {
-      const badgeImg = await loadImage('https://discordapp.com');
-      ctx.drawImage(badgeImg, 110, 134, 32, 32);
-    } catch (e) {
-      ctx.fillText('Cake', 110, 158);
+      const badgeImg = await loadImage(EMOJI_CAKE);
+      ctx.drawImage(badgeImg, 108, 133, 30, 30);
+    } catch {
+      ctx.fillText('🧁', 108, 156);
     }
 
+    // Linha cinza claro INFERIOR fechando a caixa de Insígnias
     ctx.beginPath();
     ctx.moveTo(0, 176);
     ctx.lineTo(295, 176);
@@ -116,7 +136,7 @@ export default async function handler(req, res) {
     ctx.font = 'bold 22px Sans';
     ctx.fillText('Sobre Mim', 20, 514);
 
-    // 7. Texto do Sobre Mim com "própolis" em amarelo fraco (#F7DC6F)
+    // 7. Texto do Sobre Mim com destaque em "própolis"
     const palavras = sobremim.slice(0, 110).split(' ');
     let x = 20;
     let y = 547;
@@ -152,4 +172,65 @@ export default async function handler(req, res) {
     res.status(500).json({ error: 'Erro ao gerar card', details: err.message });
   }
 }
+
+async function desenharFundoVazio(ctx, width, height) {
+  // Base em degradê amarelo banana
+  const grad = ctx.createLinearGradient(0, 0, width, height);
+  grad.addColorStop(0, '#FFF59D');
+  grad.addColorStop(1, '#FBC02D');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, height);
+
+  // Carrega os emojis diretamente pelo ID do Discord
+  let smugImg = null;
+  let sobImg = null;
+  try {
+    smugImg = await loadImage(EMOJI_SMUG);
+  } catch {}
+  try {
+    sobImg = await loadImage(EMOJI_SOB);
+  } catch {}
+
+  // Lota o fundo com mappy_smug em padrão inclinado
+  if (smugImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    const espacoX = 75;
+    const espacoY = 75;
+    for (let y = 180; y < 480; y += espacoY) {
+      for (let x = 20; x < width; x += espacoX) {
+        const offsetX = (Math.floor(y / espacoY) % 2) * 35;
+        if (x + offsetX > 230 && x + offsetX < 540 && y > 280 && y < 380) continue;
+
+        ctx.save();
+        ctx.translate(x + offsetX + 24, y + 24);
+        ctx.rotate(-0.2);
+        ctx.drawImage(smugImg, -24, -24, 48, 48);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Caixa suave no meio para destacar o "Vazio :(" + mappy_sob
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.beginPath();
+  ctx.roundRect(245, 305, 310, 65, 20);
+  ctx.fill();
+  ctx.strokeStyle = '#FFE135';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Texto "Vazio :("
+  ctx.fillStyle = '#1E1E1E';
+  ctx.font = 'bold 32px Sans';
+  ctx.fillText('Vazio :(', 280, 349);
+
+  // Emoji mappy_sob ao lado do texto
+  if (sobImg) {
+    ctx.drawImage(sobImg, 465, 313, 48, 48);
+  }
+  ctx.restore();
+      }
   
