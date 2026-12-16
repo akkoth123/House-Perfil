@@ -81,7 +81,8 @@ function gerarLojaDoDia() {
   let d2Idx = rand(todosItens.length, 7);
   if (d2Idx === d1Idx) d2Idx = (d1Idx + 1) % todosItens.length;
 
-  const pcts =;
+    const pcts = Array.of(10, 15, 20, 30);
+ 
   const desc1Pct = pcts[rand(4, 8)];
   const desc2Pct = pcts[rand(4, 9)];
 
