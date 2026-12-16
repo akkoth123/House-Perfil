@@ -9,6 +9,7 @@ const ASSETS_DIR = path.join(__dirname, 'assets');
 
 const app = express();
 const DISCORD_CDN = 'https://discordapp.com';
+
 const AVATAR_PADRAO = DISCORD_CDN + '/embed/avatars/0.png';
 
 const EMOJI_CAKE       = DISCORD_CDN + '/emojis/1579027740848562218.png?size=128';
@@ -419,6 +420,26 @@ async function desenharFundoVazio(ctx, width, height) {
   if (plushImg) ctx.drawImage(plushImg, 460, 314, 48, 48);
   ctx.restore();
 }
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log('Rodando na porta ' + PORT));
+
+  ctx.fillText('Vazio :(', 275, 350);
+  if (sobImg) ctx.drawImage(sobImg, 405, 314, 48, 48);
+  if (plushImg) ctx.drawImage(plushImg, 460, 314, 48, 48);
+  ctx.restore();
+}
+
+app.get('/teste', async (req, res) => {
+  try {
+    const r = await fetch(EMOJI_CAKE, {
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    });
+    res.json({ url: EMOJI_CAKE, status: r.status, tipo: r.headers.get('content-type') });
+  } catch (e) {
+    res.json({ url: EMOJI_CAKE, erro: e.message });
+  }
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Rodando na porta ' + PORT));
