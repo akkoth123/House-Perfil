@@ -1,49 +1,56 @@
 import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ASSETS_DIR = path.join(__dirname, 'assets');
 
 const app = express();
 const DISCORD_CDN = 'https://discordapp.com';
 const AVATAR_PADRAO = DISCORD_CDN + '/embed/avatars/0.png';
 
-const EMOJI_CAKE  = DISCORD_CDN + '/emojis/1579027740848562218.png';
-const EMOJI_PAW   = DISCORD_CDN + '/emojis/1579028048446099589.png';
-const EMOJI_SMUG  = DISCORD_CDN + '/emojis/1579742347627864084.png';
-const EMOJI_SOB   = DISCORD_CDN + '/emojis/1579027742777942056.png';
-const EMOJI_PLUSH = DISCORD_CDN + '/emojis/1579028037129740489.png';
+const EMOJI_CAKE       = DISCORD_CDN + '/emojis/1579027740848562218.png?size=128';
+const EMOJI_PAW        = DISCORD_CDN + '/emojis/1579028048446099589.png?size=128';
+const EMOJI_SUNGLASSES = DISCORD_CDN + '/emojis/1579028054104211587.png?size=128';
+const EMOJI_SMUG       = DISCORD_CDN + '/emojis/1579742347627864084.png?size=128';
+const EMOJI_SOB        = DISCORD_CDN + '/emojis/1579027742777942056.png?size=128';
+const EMOJI_PLUSH      = DISCORD_CDN + '/emojis/1579028037129740489.png?size=128';
 
-const BASE_ATTACH = DISCORD_CDN + '/attachments/1579026900934983860/';
+const asset = (arquivo) => path.join(ASSETS_DIR, arquivo);
 
 const CATALOGO = {
   fundos: [
-    { id: 'bg_1', nome: 'Mercado Noturno Stardew', preco: 42000, url: BASE_ATTACH + '1582608228217528480/IMG_1b57ec61-3b55-4791-80e5-bc90d894dab0.jpg?ex=6b235e45&is=6b220cc5&hm=1e20634c06ccacea2155bef727bad0ec0db79177146e735651724b9506514c84&' },
-    { id: 'bg_2', nome: 'Plano de Fundo #2', preco: 25000, url: BASE_ATTACH + '1582608227902824540/IMG_73192833-2dab-4f1c-bee2-77b483bc33f5.gif?ex=6b235e44&is=6b220cc4&hm=53b4c2a50dd95bd96b9f9ca7e77728b5e5868b2a2002bb3a64e731d22a18c0b4&' },
-    { id: 'bg_3', nome: 'Plano de Fundo #3', preco: 25000, url: BASE_ATTACH + '1582608227110097078/IMG_d57982bf-0621-415d-8a82-b388b352d2e1.jpg?ex=6b235e44&is=6b220cc4&hm=48e5e962e6647c3588585335d87256894a99773ce69d0c5a7d417a42931c7e06&' },
-    { id: 'bg_4', nome: 'Plano de Fundo #4', preco: 25000, url: BASE_ATTACH + '1582608226674016397/IMG_6a3acbb6-2a5b-4b5e-b6d8-cbad7ca7d23e.gif?ex=6b235e44&is=6b220cc4&hm=41eee6a621b1b6a2c503bee03c67b0200d4095d4435e0305cce1fed77d58c71a&' },
-    { id: 'bg_5', nome: 'Plano de Fundo #5', preco: 10000, url: BASE_ATTACH + '1582608226053267589/IMG_8421412a-8af9-4a11-9c99-6088c29a6474.jpg?ex=6b235e44&is=6b220cc4&hm=458eb01f51ab2d52aae1bca4afa7e5e042a6484269d931b6350eb92be5cdd87d&' }
+    { id: 'bg_1', nome: 'Mercado Noturno Stardew', preco: 42000, url: asset('bg_1.jpg') },
+    { id: 'bg_2', nome: 'Plano de Fundo #2', preco: 25000, url: asset('bg_2.gif') },
+    { id: 'bg_3', nome: 'Plano de Fundo #3', preco: 25000, url: asset('bg_3.jpg') },
+    { id: 'bg_4', nome: 'Plano de Fundo #4', preco: 25000, url: asset('bg_4.gif') },
+    { id: 'bg_5', nome: 'Plano de Fundo #5', preco: 10000, url: asset('bg_5.jpg') }
   ],
   faixas: [
-    { id: 'faixa_1', nome: 'Faixa de Identificação #1', preco: 20000, url: BASE_ATTACH + '1582608229668757607/IMG_ebbbee1e-c56f-439d-9233-e5fe9e5c27bb.jpg?ex=6b235e45&is=6b220cc5&hm=bbb67ad235aa0f1ed620053b6809bd63bfd3ebe661b027b43c73cf3ba953d22d&' },
-    { id: 'faixa_2', nome: 'Faixa de Identificação #2', preco: 10000, url: BASE_ATTACH + '1582608229186150440/IMG_1a3ef4e3-6299-4f8d-9411-3fc44e94435b.jpg?ex=6b235e45&is=6b220cc5&hm=2b153d87d10be5dc62ac0734fa0f175db8f1fa969c371aa05c1d9d27c4ee8ac1&' },
-    { id: 'faixa_3', nome: 'Faixa de Identificação #3', preco: 5000, url: BASE_ATTACH + '1582608228666183701/IMG_c1962784-7854-4652-86c5-3922666c0911.jpg?ex=6b235e45&is=6b220cc5&hm=d2840a914176787013e695fa065bbc29b67399c9a93aa18bc786dd9e1e310de1&' }
+    { id: 'faixa_1', nome: 'Faixa de Identificação #1', preco: 20000, url: asset('faixa_1.jpg') },
+    { id: 'faixa_2', nome: 'Faixa de Identificação #2', preco: 10000, url: asset('faixa_2.jpg') },
+    { id: 'faixa_3', nome: 'Faixa de Identificação #3', preco: 5000, url: asset('faixa_3.jpg') }
   ],
   decoracoes: [
-    { id: 'deco_07', nome: 'Decoração #07', preco: 45000, url: BASE_ATTACH + '1582603092254265405/07.png?ex=6b23597c&is=6b2207fc&hm=49b4e7b8197c3db28f141be8b6a21f0b51c1a5bd3eda8c97f5b4c1d0a761005c&' },
-    { id: 'deco_20', nome: 'Decoração #20', preco: 45000, url: BASE_ATTACH + '1582603092556259400/20.png?ex=6b23597c&is=6b2207fc&hm=19a7f4e1b1710ee82fddb22ec06eb33f7f0ca2370dfea3018a94aa279f1739ad&' },
-    { id: 'deco_21', nome: 'Decoração #21', preco: 45000, url: BASE_ATTACH + '1582603092887736350/21.png?ex=6b23597c&is=6b2207fc&hm=9048d0e2cf5a94fa0f0967439d4fc8226b7ce66923bbcdb7a15798be6944441b&' },
-    { id: 'deco_22', nome: 'Decoração #22', preco: 45000, url: BASE_ATTACH + '1582603093210832906/22.png?ex=6b23597c&is=6b2207fc&hm=fc050c8fdde86e9e2e07a8c7cdca80fdf6993d91ebddea090edf2090f8ff668d&' },
-    { id: 'deco_23', nome: 'Decoração #23', preco: 45000, url: BASE_ATTACH + '1582603093554626601/23.png?ex=6b23597c&is=6b2207fc&hm=bd5eb299bafdd61fa42326890914d79b5ea7aaae32b4df0fcac274e74ef51ead&' },
-    { id: 'deco_30', nome: 'Decoração #30', preco: 45000, url: BASE_ATTACH + '1582603093881659464/30.png?ex=6b23597c&is=6b2207fc&hm=0d000e8e872daa53974c697e91d470092f72fd93054f3962f3080cf33baa1e5e&' },
-    { id: 'deco_31', nome: 'Decoração #31', preco: 38000, url: BASE_ATTACH + '1582603094200557628/31.png?ex=6b23597d&is=6b2207fd&hm=4189321b4cd00a4eacf7a5c8ee57293d7526b7589d341fb512c829cacead8ae5&' },
-    { id: 'deco_32', nome: 'Decoração #32', preco: 38000, url: BASE_ATTACH + '1582603094527709334/32.png?ex=6b23597d&is=6b2207fd&hm=b8a69f165881a8280d3c854321f6fe2171bc8a2ed7f016249e095d4bbd4d18ee&' },
-    { id: 'deco_33', nome: 'Decoração #33', preco: 38000, url: BASE_ATTACH + '1582603094863384666/33.png?ex=6b23597d&is=6b2207fd&hm=8efee6ff8b74c11fc6e9f5786dd62f23bedc97f8d49b5bcf13d49b6be5dd3eed&' },
-    { id: 'deco_34', nome: 'Decoração #34', preco: 38000, url: BASE_ATTACH + '1582603095165112382/34.png?ex=6b23597d&is=6b2207fd&hm=8041664bebc4b9cb5e66aa9b8c1212c0cbf8011dd72f5395f382d7a4bd9ad433&' },
-    { id: 'deco_35', nome: 'Decoração #35', preco: 38000, url: BASE_ATTACH + '1582607113111347321/35.png?ex=6b235d3b&is=6b220bbb&hm=bb11271cd51f77f0ccf367afe8f16874efce93e3d910f9349442997801837f6c&' },
-    { id: 'deco_41', nome: 'Decoração #41', preco: 26000, url: BASE_ATTACH + '1582607113392492754/41.png?ex=6b235d3b&is=6b220bbb&hm=006562684c7fb301529ead14d7fa10e0433934e57ce7d11bc46ea45bcfc19c67&' },
-    { id: 'deco_42', nome: 'Decoração #42', preco: 26000, url: BASE_ATTACH + '1582607113685827594/42.png?ex=6b235d3b&is=6b220bbb&hm=561bb870bb1aba083280456fc0c9abdd62a52f5fe4a1c285a7b1d58ae7a8efd1&' },
-    { id: 'deco_50', nome: 'Decoração #50', preco: 26000, url: BASE_ATTACH + '1582607113941684325/50.png?ex=6b235d3b&is=6b220bbb&hm=dad901b5d7400a56d26fdc1197c51ecdb43407cee4aace02c0ca4a7a3052f734&' },
-    { id: 'deco_51', nome: 'Decoração #51', preco: 12000, url: BASE_ATTACH + '1582607114243809380/51.png?ex=6b235d3b&is=6b220bbb&hm=f99389e10de43f51a3685facd5369d7b951df48f0100e039add2446730523d6b&' },
-    { id: 'deco_52', nome: 'Decoração #52', preco: 12000, url: BASE_ATTACH + '1582607114516570202/52.png?ex=6b235d3b&is=6b220bbb&hm=cd9af54062fc7dc649f1f20b6ce7cae99e5013a33878954e3e37736488b06fd4&' },
-    { id: 'deco_53', nome: 'Decoração #53', preco: 12000, url: BASE_ATTACH + '1582607114948579420/53.png?ex=6b235d3b&is=6b220bbb&hm=9aaacaa4f511d79d59cc0c9a4bc66eea18531fad2afeea7396a5586b419aa2f0&' }
+    { id: 'deco_07', nome: 'Decoração #07', preco: 45000, url: asset('deco_07.png') },
+    { id: 'deco_20', nome: 'Decoração #20', preco: 45000, url: asset('deco_20.png') },
+    { id: 'deco_21', nome: 'Decoração #21', preco: 45000, url: asset('deco_21.png') },
+    { id: 'deco_22', nome: 'Decoração #22', preco: 45000, url: asset('deco_22.png') },
+    { id: 'deco_23', nome: 'Decoração #23', preco: 45000, url: asset('deco_23.png') },
+    { id: 'deco_30', nome: 'Decoração #30', preco: 45000, url: asset('deco_30.png') },
+    { id: 'deco_31', nome: 'Decoração #31', preco: 38000, url: asset('deco_31.png') },
+    { id: 'deco_32', nome: 'Decoração #32', preco: 38000, url: asset('deco_32.png') },
+    { id: 'deco_33', nome: 'Decoração #33', preco: 38000, url: asset('deco_33.png') },
+    { id: 'deco_34', nome: 'Decoração #34', preco: 38000, url: asset('deco_34.png') },
+    { id: 'deco_35', nome: 'Decoração #35', preco: 38000, url: asset('deco_35.png') },
+    { id: 'deco_41', nome: 'Decoração #41', preco: 26000, url: asset('deco_41.png') },
+    { id: 'deco_42', nome: 'Decoração #42', preco: 26000, url: asset('deco_42.png') },
+    { id: 'deco_50', nome: 'Decoração #50', preco: 26000, url: asset('deco_50.png') },
+    { id: 'deco_51', nome: 'Decoração #51', preco: 12000, url: asset('deco_51.png') },
+    { id: 'deco_52', nome: 'Decoração #52', preco: 12000, url: asset('deco_52.png') },
+    { id: 'deco_53', nome: 'Decoração #53', preco: 12000, url: asset('deco_53.png') }
   ],
   utilitarios: [
     { id: 'util_vara', nome: 'Vara de Pesca', preco: 20000, desc: 'Útil para usar o comando de pescar.' },
@@ -51,6 +58,16 @@ const CATALOGO = {
     { id: 'util_alianca', nome: 'Aliança', preco: 58000, desc: 'Usada para você se casar com alguém.' }
   ]
 };
+     const MAPA_ITENS = new Map(
+  [...CATALOGO.fundos, ...CATALOGO.faixas, ...CATALOGO.decoracoes].map(i => [i.id, i.url])
+);
+
+function resolverImagem(valor) {
+  if (!valor) return null;
+  if (MAPA_ITENS.has(valor)) return MAPA_ITENS.get(valor);
+  return valor;
+}
+
 function gerarLojaDoDia() {
   const dataBrasilia = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   let seed = 0;
@@ -122,6 +139,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
       titulo = '',
       sobremim = 'Olá! Amo o própolis :3',
       staff = 'false',
+      decos = '0',
       bg = '',
       fundo = '',
       faixa = '',
@@ -133,11 +151,11 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     const canvas = createCanvas(width, height);
     const ctx = canvas.getContext('2d');
 
-    const urlFundo = bg || fundo;
+    const imgFundo = resolverImagem(bg || fundo);
 
-    if (urlFundo && urlFundo.startsWith('http')) {
+    if (imgFundo) {
       try {
-        const bgImg = await loadImage(urlFundo);
+        const bgImg = await loadImage(imgFundo);
         ctx.drawImage(bgImg, 0, 145, width, 340);
       } catch {
         await desenharFundoVazio(ctx, width, height);
@@ -189,14 +207,14 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.arc(65, 65, 45, 0, Math.PI * 2);
     ctx.stroke();
 
-    if (deco && deco.startsWith('http')) {
+    const imgDeco = resolverImagem(deco);
+    if (imgDeco) {
       try {
-        const decoImg = await loadImage(deco);
+        const decoImg = await loadImage(imgDeco);
         ctx.drawImage(decoImg, 8, 8, 114, 114);
       } catch {}
-    }
-
-    ctx.fillStyle = '#1E1E1E';
+      }
+        ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 30px Sans';
     ctx.fillText(nome.slice(0, 24), 125, 48);
 
@@ -215,7 +233,8 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.fillStyle = gradCakes;
     ctx.fillText(textoCakes, 125, 77);
     ctx.restore();
-          const rankTexto = titulo
+
+    const rankTexto = titulo
       ? 'Ranking: #' + rank + ' • ' + titulo
       : 'Ranking: #' + rank + ' (' + obterRankPorCakes(Number(cakes)) + ')';
     ctx.fillStyle = '#555555';
@@ -244,6 +263,15 @@ app.get(['/', '/api/perfil'], async (req, res) => {
       try {
         const pawBadge = await loadImage(EMOJI_PAW);
         ctx.drawImage(pawBadge, badgeX, 132, 32, 32);
+        badgeX += 42;
+      } catch { badgeX += 42; }
+    }
+
+    if (Number(decos) >= 5) {
+      try {
+        const sunBadge = await loadImage(EMOJI_SUNGLASSES);
+        ctx.drawImage(sunBadge, badgeX, 132, 32, 32);
+        badgeX += 42;
       } catch {}
     }
 
@@ -271,9 +299,10 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.fillRect(0, 480, width, 120);
     ctx.restore();
 
-    if (faixa && faixa.startsWith('http')) {
+    const imgFaixa = resolverImagem(faixa);
+    if (imgFaixa) {
       try {
-        const faixaImg = await loadImage(faixa);
+        const faixaImg = await loadImage(imgFaixa);
         ctx.drawImage(faixaImg, 0, 480, width, 120);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
         ctx.fillRect(0, 480, width, 120);
