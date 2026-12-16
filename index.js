@@ -112,8 +112,7 @@ function gerarLojaDoDia() {
 app.get('/loja', (req, res) => {
   res.json(gerarLojaDoDia());
 });
-            app.get('/', async (req, res) => {
-  try {
+            app.get(['/', '/api/perfil'], async (req, res) => {
     const {
       nome = 'Morador',
       avatar = AVATAR_PADRAO,
