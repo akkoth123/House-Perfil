@@ -51,7 +51,6 @@ const CATALOGO = {
     { id: 'util_alianca', nome: 'Aliança', preco: 58000, desc: 'Usada para você se casar com alguém.' }
   ]
 };
-
 function gerarLojaDoDia() {
   const dataBrasilia = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
   let seed = 0;
@@ -82,20 +81,20 @@ function gerarLojaDoDia() {
   let d2Idx = rand(todosItens.length, 7);
   if (d2Idx === d1Idx) d2Idx = (d1Idx + 1) % todosItens.length;
 
-  const pcts = new Array(10, 15, 20, 30);
-  const desc1Pct = pcts.at(rand(4, 8));
-  const desc2Pct = pcts.at(rand(4, 9));
+  const pcts =;
+  const desc1Pct = pcts[rand(4, 8)];
+  const desc2Pct = pcts[rand(4, 9)];
 
-  const itemD1 = todosItens.at(d1Idx);
-  const itemD2 = todosItens.at(d2Idx);
+  const itemD1 = todosItens[d1Idx];
+  const itemD2 = todosItens[d2Idx];
 
   return {
     data: dataBrasilia,
-    fundo1: CATALOGO.fundos.at(f1Idx),
-    fundo2: CATALOGO.fundos.at(f2Idx),
-    faixa1: CATALOGO.faixas.at(fx1Idx),
-    faixa2: CATALOGO.faixas.at(fx2Idx),
-    deco1: CATALOGO.decoracoes.at(decIdx),
+    fundo1: CATALOGO.fundos[f1Idx],
+    fundo2: CATALOGO.fundos[f2Idx],
+    faixa1: CATALOGO.faixas[fx1Idx],
+    faixa2: CATALOGO.faixas[fx2Idx],
+    deco1: CATALOGO.decoracoes[decIdx],
     desconto1: {
       ...itemD1,
       porcentagem: desc1Pct,
@@ -112,8 +111,9 @@ function gerarLojaDoDia() {
 app.get('/loja', (req, res) => {
   res.json(gerarLojaDoDia());
 });
-            app.get(['/', '/api/perfil'], async (req, res) => {
-              
+
+app.get(['/', '/api/perfil'], async (req, res) => {
+  try {
     const {
       nome = 'Morador',
       avatar = AVATAR_PADRAO,
@@ -206,8 +206,7 @@ app.get('/loja', (req, res) => {
     ctx.fillStyle = gradCakes;
     ctx.fillText(textoCakes, 125, 77);
     ctx.restore();
-
-    const rankTexto = titulo
+        const rankTexto = titulo
       ? 'Ranking: #' + rank + ' • ' + titulo
       : 'Ranking: #' + rank + ' (' + obterRankPorCakes(Number(cakes)) + ')';
     ctx.fillStyle = '#555555';
@@ -306,6 +305,7 @@ app.get('/loja', (req, res) => {
     res.status(500).json({ error: 'Erro ao gerar card', details: err.message });
   }
 });
+
 function obterRankPorCakes(cakes) {
   if (cakes >= 10000) return 'Realeza da House';
   if (cakes >= 5000) return 'Confeiteiro Mestre';
