@@ -19,6 +19,27 @@ const EMOJI_SOB        = DISCORD_CDN + '/emojis/1579027742777942056.png?size=128
 const EMOJI_PLUSH      = DISCORD_CDN + '/emojis/1579028037129740489.png?size=128';
 
 const asset = (arquivo) => path.join(ASSETS_DIR, arquivo);
+const cacheImagens = new Map();
+
+async function carregarImagem(source) {
+  if (!source) return null;
+  if (cacheImagens.has(source)) return cacheImagens.get(source);
+
+  if (source.startsWith('http')) {
+    const resp = await fetch(source, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+    });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const buffer = Buffer.from(await resp.arrayBuffer());
+    const img = await loadImage(buffer);
+    if (!source.includes('avatars')) cacheImagens.set(source, img);
+    return img;
+  }
+
+  const img = await loadImage(source);
+  cacheImagens.set(source, img);
+  return img;
+}
 
 const CATALOGO = {
   fundos: [
@@ -58,7 +79,7 @@ const CATALOGO = {
     { id: 'util_alianca', nome: 'Aliança', preco: 58000, desc: 'Usada para você se casar com alguém.' }
   ]
 };
-     const MAPA_ITENS = new Map(
+const MAPA_ITENS = new Map(
   [...CATALOGO.fundos, ...CATALOGO.faixas, ...CATALOGO.decoracoes].map(i => [i.id, i.url])
 );
 
@@ -155,7 +176,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
 
     if (imgFundo) {
       try {
-        const bgImg = await loadImage(imgFundo);
+        const bgImg = await carregarImagem(imgFundo);
         ctx.drawImage(bgImg, 0, 145, width, 340);
       } catch {
         await desenharFundoVazio(ctx, width, height);
@@ -183,9 +204,9 @@ app.get(['/', '/api/perfil'], async (req, res) => {
 
     let avatarImg = null;
     try {
-      avatarImg = await loadImage(avatar);
+      avatarImg = await carregarImagem(avatar);
     } catch {
-      try { avatarImg = await loadImage(AVATAR_PADRAO); } catch {}
+      try { avatarImg = await carregarImagem(AVATAR_PADRAO); } catch {}
     }
 
     ctx.save();
@@ -210,11 +231,11 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     const imgDeco = resolverImagem(deco);
     if (imgDeco) {
       try {
-        const decoImg = await loadImage(imgDeco);
+        const decoImg = await carregarImagem(imgDeco);
         ctx.drawImage(decoImg, 8, 8, 114, 114);
       } catch {}
-      }
-        ctx.fillStyle = '#1E1E1E';
+    }
+          ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 30px Sans';
     ctx.fillText(nome.slice(0, 24), 125, 48);
 
@@ -254,14 +275,14 @@ app.get(['/', '/api/perfil'], async (req, res) => {
 
     let badgeX = 142;
     try {
-      const cakeBadge = await loadImage(EMOJI_CAKE);
+      const cakeBadge = await carregarImagem(EMOJI_CAKE);
       ctx.drawImage(cakeBadge, badgeX, 132, 32, 32);
       badgeX += 42;
     } catch { badgeX += 42; }
 
     if (['true', 'sim', '1', 'yes'].includes(String(staff).toLowerCase())) {
       try {
-        const pawBadge = await loadImage(EMOJI_PAW);
+        const pawBadge = await carregarImagem(EMOJI_PAW);
         ctx.drawImage(pawBadge, badgeX, 132, 32, 32);
         badgeX += 42;
       } catch { badgeX += 42; }
@@ -269,7 +290,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
 
     if (Number(decos) >= 5) {
       try {
-        const sunBadge = await loadImage(EMOJI_SUNGLASSES);
+        const sunBadge = await carregarImagem(EMOJI_SUNGLASSES);
         ctx.drawImage(sunBadge, badgeX, 132, 32, 32);
         badgeX += 42;
       } catch {}
@@ -302,7 +323,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     const imgFaixa = resolverImagem(faixa);
     if (imgFaixa) {
       try {
-        const faixaImg = await loadImage(imgFaixa);
+        const faixaImg = await carregarImagem(imgFaixa);
         ctx.drawImage(faixaImg, 0, 480, width, 120);
         ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
         ctx.fillRect(0, 480, width, 120);
@@ -338,6 +359,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
 
     const buffer = await canvas.encode('png');
     res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-store');
     res.status(200).send(buffer);
   } catch (err) {
     res.status(500).json({ error: 'Erro ao gerar card', details: err.message });
@@ -360,9 +382,9 @@ async function desenharFundoVazio(ctx, width, height) {
   ctx.fillRect(0, 0, width, height);
 
   let smugImg = null, plushImg = null, sobImg = null;
-  try { smugImg = await loadImage(EMOJI_SMUG); } catch {}
-  try { plushImg = await loadImage(EMOJI_PLUSH); } catch {}
-  try { sobImg = await loadImage(EMOJI_SOB); } catch {}
+  try { smugImg = await carregarImagem(EMOJI_SMUG); } catch {}
+  try { plushImg = await carregarImagem(EMOJI_PLUSH); } catch {}
+  try { sobImg = await carregarImagem(EMOJI_SOB); } catch {}
 
   if (smugImg || plushImg) {
     ctx.save();
