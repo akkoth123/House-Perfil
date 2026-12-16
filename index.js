@@ -81,8 +81,7 @@ function gerarLojaDoDia() {
   let d2Idx = rand(todosItens.length, 7);
   if (d2Idx === d1Idx) d2Idx = (d1Idx + 1) % todosItens.length;
 
-    const pcts = Array.of(10, 15, 20, 30);
- 
+  const pcts = Array.of(10, 15, 20, 30);
   const desc1Pct = pcts[rand(4, 8)];
   const desc2Pct = pcts[rand(4, 9)];
 
@@ -164,15 +163,24 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.fill();
     ctx.restore();
 
-    let avatarImg;
-    try { avatarImg = await loadImage(avatar); } catch { avatarImg = await loadImage(AVATAR_PADRAO); }
+    let avatarImg = null;
+    try {
+      avatarImg = await loadImage(avatar);
+    } catch {
+      try { avatarImg = await loadImage(AVATAR_PADRAO); } catch {}
+    }
 
     ctx.save();
     ctx.beginPath();
     ctx.arc(65, 65, 45, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(avatarImg, 20, 20, 90, 90);
+    if (avatarImg) {
+      ctx.drawImage(avatarImg, 20, 20, 90, 90);
+    } else {
+      ctx.fillStyle = '#FFF59D';
+      ctx.fillRect(20, 20, 90, 90);
+    }
     ctx.restore();
 
     ctx.strokeStyle = '#FFE135';
@@ -207,7 +215,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.fillStyle = gradCakes;
     ctx.fillText(textoCakes, 125, 77);
     ctx.restore();
-        const rankTexto = titulo
+          const rankTexto = titulo
       ? 'Ranking: #' + rank + ' • ' + titulo
       : 'Ranking: #' + rank + ' (' + obterRankPorCakes(Number(cakes)) + ')';
     ctx.fillStyle = '#555555';
