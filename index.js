@@ -9,17 +9,18 @@ const ASSETS_DIR = path.join(__dirname, 'assets');
 
 const app = express();
 const DISCORD_CDN = 'https://discordapp.com';
-
 const AVATAR_PADRAO = DISCORD_CDN + '/embed/avatars/0.png';
 
-const EMOJI_CAKE       = DISCORD_CDN + '/emojis/1579027740848562218.png?size=128';
-const EMOJI_PAW        = DISCORD_CDN + '/emojis/1579028048446099589.png?size=128';
-const EMOJI_SUNGLASSES = DISCORD_CDN + '/emojis/1579028054104211587.png?size=128';
-const EMOJI_SMUG       = DISCORD_CDN + '/emojis/1579742347627864084.png?size=128';
-const EMOJI_SOB        = DISCORD_CDN + '/emojis/1579027742777942056.png?size=128';
-const EMOJI_PLUSH      = DISCORD_CDN + '/emojis/1579028037129740489.png?size=128';
-
 const asset = (arquivo) => path.join(ASSETS_DIR, arquivo);
+
+const EMOJI_CAKE       = asset('1579027740848562218.webp');
+const EMOJI_PAW        = asset('1579028037129740489.webp');
+const EMOJI_SMUG       = asset('1579742347627864084.webp');
+const EMOJI_PLUSH      = asset('1579028048446099589.webp');
+const EMOJI_SUNGLASSES = asset('1579028054104211587.webp');
+const EMOJI_SOB        = asset('1579027742777942056.webp');
+const EMOJI_RING       = asset('1074979580676419585.png');
+
 const cacheImagens = new Map();
 
 async function carregarImagem(source) {
@@ -162,6 +163,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
       sobremim = 'Olá! Amo o própolis :3',
       staff = 'false',
       decos = '0',
+      casado = 'false',
       bg = '',
       fundo = '',
       faixa = '',
@@ -236,7 +238,8 @@ app.get(['/', '/api/perfil'], async (req, res) => {
         ctx.drawImage(decoImg, 8, 8, 114, 114);
       } catch {}
     }
-          ctx.fillStyle = '#1E1E1E';
+
+    ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 30px Sans';
     ctx.fillText(nome.slice(0, 24), 125, 48);
 
@@ -269,8 +272,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.strokeStyle = '#E0E0E0';
     ctx.lineWidth = 2;
     ctx.stroke();
-
-    ctx.fillStyle = '#1E1E1E';
+        ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 18px Sans';
     ctx.fillText('Insígnias:', 18, 156);
 
@@ -293,6 +295,14 @@ app.get(['/', '/api/perfil'], async (req, res) => {
       try {
         const sunBadge = await carregarImagem(EMOJI_SUNGLASSES);
         ctx.drawImage(sunBadge, badgeX, 132, 32, 32);
+        badgeX += 42;
+      } catch { badgeX += 42; }
+    }
+
+    if (!['false', 'nao', 'não', '0', ''].includes(String(casado).toLowerCase())) {
+      try {
+        const ringBadge = await carregarImagem(EMOJI_RING);
+        ctx.drawImage(ringBadge, badgeX, 132, 32, 32);
         badgeX += 42;
       } catch {}
     }
@@ -423,24 +433,3 @@ async function desenharFundoVazio(ctx, width, height) {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Rodando na porta ' + PORT));
-
-  ctx.fillText('Vazio :(', 275, 350);
-  if (sobImg) ctx.drawImage(sobImg, 405, 314, 48, 48);
-  if (plushImg) ctx.drawImage(plushImg, 460, 314, 48, 48);
-  ctx.restore();
-}
-
-app.get('/teste', async (req, res) => {
-  try {
-    const r = await fetch(EMOJI_CAKE, {
-      headers: { 'User-Agent': 'Mozilla/5.0' }
-    });
-    res.json({ url: EMOJI_CAKE, status: r.status, tipo: r.headers.get('content-type') });
-  } catch (e) {
-    res.json({ url: EMOJI_CAKE, erro: e.message });
-  }
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Rodando na porta ' + PORT));
-
