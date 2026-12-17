@@ -14,9 +14,9 @@ const AVATAR_PADRAO = DISCORD_CDN + '/embed/avatars/0.png';
 const asset = (arquivo) => path.join(ASSETS_DIR, arquivo);
 
 const EMOJI_CAKE       = asset('1579027740848562218.webp');
-const EMOJI_PAW        = asset('1579028037129740489.webp');
+const EMOJI_PAW        = asset('1579028048446099589.webp');
 const EMOJI_SMUG       = asset('1579742347627864084.webp');
-const EMOJI_PLUSH      = asset('1579028048446099589.webp');
+const EMOJI_PLUSH      = asset('1579028037129740489.webp');
 const EMOJI_SUNGLASSES = asset('1579028054104211587.webp');
 const EMOJI_SOB        = asset('1579027742777942056.webp');
 const EMOJI_RING       = asset('1074979580676419585.png');
