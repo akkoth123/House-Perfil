@@ -14,9 +14,9 @@ const AVATAR_PADRAO = DISCORD_CDN + '/embed/avatars/0.png';
 const asset = (arquivo) => path.join(ASSETS_DIR, arquivo);
 
 const EMOJI_CAKE       = asset('1579027740848562218.webp');
-const EMOJI_PAW        = asset('1579028048446099589.webp');
+const EMOJI_PAW        = asset('1579028037129740489.webp');
 const EMOJI_SMUG       = asset('1579742347627864084.webp');
-const EMOJI_PLUSH      = asset('1579028037129740489.webp');
+const EMOJI_PLUSH      = asset('1579028048446099589.webp');
 const EMOJI_SUNGLASSES = asset('1579028054104211587.webp');
 const EMOJI_SOB        = asset('1579027742777942056.webp');
 const EMOJI_RING       = asset('1074979580676419585.png');
@@ -148,6 +148,12 @@ function gerarLojaDoDia() {
   };
 }
 
+app.get('/item/:id', (req, res) => {
+  const arquivo = MAPA_ITENS.get(req.params.id);
+  if (!arquivo) return res.status(404).send('Item não encontrado');
+  res.sendFile(arquivo);
+});
+
 app.get('/loja', (req, res) => {
   res.json(gerarLojaDoDia());
 });
@@ -204,7 +210,6 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.restore();
-
     let avatarImg = null;
     try {
       avatarImg = await carregarImagem(avatar);
@@ -272,7 +277,7 @@ app.get(['/', '/api/perfil'], async (req, res) => {
     ctx.strokeStyle = '#E0E0E0';
     ctx.lineWidth = 2;
     ctx.stroke();
-        ctx.fillStyle = '#1E1E1E';
+    ctx.fillStyle = '#1E1E1E';
     ctx.font = 'bold 18px Sans';
     ctx.fillText('Insígnias:', 18, 156);
 
@@ -433,3 +438,4 @@ async function desenharFundoVazio(ctx, width, height) {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Rodando na porta ' + PORT));
+
