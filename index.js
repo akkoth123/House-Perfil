@@ -410,7 +410,7 @@ async function desenharFundoVazio(ctx, width, height) {
       for (let x = 20; x < width; x += 75) {
         const posX = x + ((Math.floor(y / 75) % 2) * 35);
         if (posX > 220 && posX < 550 && y > 280 && y < 380) continue;
-        const imgAtual = (contador % 2 === 0 ? smugImg : plushImg) || smugImg || plushImg;
+        const imgAtual = (contador % 2 === 0 ? plushImg : smugImg) || plushImg || smugImg;
         if (imgAtual) {
           ctx.save();
           ctx.translate(posX + 24, y + 24);
