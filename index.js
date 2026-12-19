@@ -18,7 +18,7 @@ const asset = (arquivo) => path.join(ASSETS_DIR, arquivo);
 const EMOJI_CAKE = asset('1579027740848562218.webp');
 const EMOJI_PAW = asset('1579028037129740489.webp');
 const EMOJI_SMUG = asset('1579742347627864084.webp');
-const EMOJI_PLUSH = asset('1579028048446099589.webp');
+const EMOJI_PLUSH = asset('1579028037129740489.webp');
 const EMOJI_SUNGLASSES = asset('1579028054104211587.webp');
 const EMOJI_SOB = asset('1579027742777942056.webp');
 const EMOJI_RING = asset('1074979580676419585.png');
@@ -65,45 +65,104 @@ async function carregarImagem(source) {
 
 const CATALOGO = {
   fundos: [
-    { id: 'bg_1', nome: 'Mercado Noturno Stardew', preco: 42000, url: asset('bg_1.jpg') },
-    { id: 'bg_2', nome: 'Plano de Fundo #2', preco: 25000, url: asset('bg_2.gif') },
-    { id: 'bg_3', nome: 'Plano de Fundo #3', preco: 25000, url: asset('bg_3.jpg') },
-    { id: 'bg_4', nome: 'Plano de Fundo #4', preco: 25000, url: asset('bg_4.gif') },
-    { id: 'bg_5', nome: 'Plano de Fundo #5', preco: 10000, url: asset('bg_5.jpg') }
+    {
+      id: 'bg_1',
+      nome: 'Mercado Noturno Stardew',
+      preco: 42000,
+      url: asset('IMG_1b57ec61-3b55-4791-80e5-bc90d894dab0.jpg')
+    },
+    {
+      id: 'bg_2',
+      nome: 'Nuvens em Movimento',
+      preco: 25000,
+      url: asset('IMG_6a3acbb6-2a5b-4b5e-b6d8-cbad7ca7d23e.gif')
+    },
+    {
+      id: 'bg_3',
+      nome: 'Neve e Árvores',
+      preco: 25000,
+      url: asset('IMG_73192833-2dab-4f1c-bee2-77b483bc33f5.gif')
+    },
+    {
+      id: 'bg_4',
+      nome: 'Montanha Nevada',
+      preco: 25000,
+      url: asset('IMG_8421412a-8af9-4a11-9c99-6088c29a6474.jpg')
+    },
+    {
+      id: 'bg_5',
+      nome: 'Cactos e Plantas',
+      preco: 10000,
+      url: asset('IMG_c1962784-7854-4652-86c5-3922666c0911.jpg')
+    }
   ],
 
   faixas: [
-    { id: 'faixa_1', nome: 'Faixa de Identificação #1', preco: 20000, url: asset('faixa_1.jpg') },
-    { id: 'faixa_2', nome: 'Faixa de Identificação #2', preco: 10000, url: asset('faixa_2.jpg') },
-    { id: 'faixa_3', nome: 'Faixa de Identificação #3', preco: 5000, url: asset('faixa_3.jpg') }
+    {
+      id: 'faixa_1',
+      nome: 'Faixa de Identificação #1',
+      preco: 20000,
+      url: asset('IMG_ebbbee1e-c56f-439d-9233-e5fe9e5c27bb.jpg')
+    },
+    {
+      id: 'faixa_2',
+      nome: 'Faixa de Identificação #2',
+      preco: 10000,
+      url: asset('IMG_1a3ef4e3-6299-4f8d-9411-3fc44e94435b.jpg')
+    },
+    {
+      id: 'faixa_3',
+      nome: 'Faixa de Identificação #3',
+      preco: 5000,
+      url: asset('IMG_d57982bf-0621-415d-8a82-b388b352d2e1.jpg')
+    }
   ],
 
   decoracoes: [
-    { id: 'deco_07', nome: 'Decoração #07', preco: 45000, url: asset('deco_07.png') },
-    { id: 'deco_20', nome: 'Decoração #20', preco: 45000, url: asset('deco_20.png') },
-    { id: 'deco_21', nome: 'Decoração #21', preco: 45000, url: asset('deco_21.png') },
-    { id: 'deco_22', nome: 'Decoração #22', preco: 45000, url: asset('deco_22.png') },
-    { id: 'deco_23', nome: 'Decoração #23', preco: 45000, url: asset('deco_23.png') },
-    { id: 'deco_30', nome: 'Decoração #30', preco: 45000, url: asset('deco_30.png') },
-    { id: 'deco_31', nome: 'Decoração #31', preco: 38000, url: asset('deco_31.png') },
-    { id: 'deco_32', nome: 'Decoração #32', preco: 38000, url: asset('deco_32.png') },
-    { id: 'deco_33', nome: 'Decoração #33', preco: 38000, url: asset('deco_33.png') },
-    { id: 'deco_34', nome: 'Decoração #34', preco: 38000, url: asset('deco_34.png') },
-    { id: 'deco_35', nome: 'Decoração #35', preco: 38000, url: asset('deco_35.png') },
-    { id: 'deco_41', nome: 'Decoração #41', preco: 26000, url: asset('deco_41.png') },
-    { id: 'deco_42', nome: 'Decoração #42', preco: 26000, url: asset('deco_42.png') },
-    { id: 'deco_50', nome: 'Decoração #50', preco: 26000, url: asset('deco_50.png') },
-    { id: 'deco_51', nome: 'Decoração #51', preco: 12000, url: asset('deco_51.png') },
-    { id: 'deco_52', nome: 'Decoração #52', preco: 12000, url: asset('deco_52.png') },
-    { id: 'deco_53', nome: 'Decoração #53', preco: 12000, url: asset('deco_53.png') }
+    { id: 'deco_07', nome: 'Decoração #07', preco: 45000, url: asset('07.png') },
+    { id: 'deco_20', nome: 'Decoração #20', preco: 45000, url: asset('20.png') },
+    { id: 'deco_21', nome: 'Decoração #21', preco: 45000, url: asset('21.png') },
+    { id: 'deco_22', nome: 'Decoração #22', preco: 45000, url: asset('22.png') },
+    { id: 'deco_23', nome: 'Decoração #23', preco: 45000, url: asset('23.png') },
+    { id: 'deco_30', nome: 'Decoração #30', preco: 45000, url: asset('30.png') },
+    { id: 'deco_31', nome: 'Decoração #31', preco: 38000, url: asset('31.png') },
+    { id: 'deco_32', nome: 'Decoração #32', preco: 38000, url: asset('32.png') },
+    { id: 'deco_33', nome: 'Decoração #33', preco: 38000, url: asset('33.png') },
+    { id: 'deco_34', nome: 'Decoração #34', preco: 38000, url: asset('34.png') },
+    { id: 'deco_35', nome: 'Decoração #35', preco: 38000, url: asset('35.png') },
+    { id: 'deco_41', nome: 'Decoração #41', preco: 26000, url: asset('41.png') },
+    { id: 'deco_42', nome: 'Decoração #42', preco: 26000, url: asset('42.png') },
+    { id: 'deco_50', nome: 'Decoração #50', preco: 26000, url: asset('50.png') },
+    { id: 'deco_51', nome: 'Decoração #51', preco: 12000, url: asset('51.png') },
+    { id: 'deco_52', nome: 'Decoração #52', preco: 12000, url: asset('52.png') },
+    { id: 'deco_53', nome: 'Decoração #53', preco: 12000, url: asset('53.png') }
   ],
 
   utilitarios: [
-    { id: 'util_vara', nome: 'Vara de Pesca', preco: 20000, desc: 'Útil para usar o comando de pescar.' },
-    { id: 'util_bombom', nome: 'Caixa de Bombom', preco: 5000, desc: 'Unidade — aumenta 3 de afinidade com seu parceiro.' },
-    { id: 'util_alianca', nome: 'Aliança', preco: 58000, desc: 'Usada para você se casar com alguém.' }
+    {
+      id: 'util_vara',
+      nome: 'Vara de Pesca',
+      preco: 20000,
+      desc: 'Útil para usar o comando de pescar.'
+    },
+    {
+      id: 'util_bombom',
+      nome: 'Caixa de Bombom',
+      preco: 5000,
+      desc: 'Unidade — aumenta 3 de afinidade com seu parceiro.'
+    },
+    {
+      id: 'util_alianca',
+      nome: 'Aliança',
+      preco: 58000,
+      desc: 'Usada para você se casar com alguém.'
+    }
   ]
 };
+
+// ==========================================
+// ITENS COM IMAGEM
+// ==========================================
 
 const ITENS_COM_IMAGEM = [
   ...CATALOGO.fundos,
@@ -147,6 +206,7 @@ function gerarLojaDoDia() {
   const f1Idx = rand(CATALOGO.fundos.length, 1);
 
   let f2Idx = rand(CATALOGO.fundos.length, 2);
+
   if (f2Idx === f1Idx) {
     f2Idx = (f1Idx + 1) % CATALOGO.fundos.length;
   }
@@ -154,6 +214,7 @@ function gerarLojaDoDia() {
   const fx1Idx = rand(CATALOGO.faixas.length, 3);
 
   let fx2Idx = rand(CATALOGO.faixas.length, 4);
+
   if (fx2Idx === fx1Idx) {
     fx2Idx = (fx1Idx + 1) % CATALOGO.faixas.length;
   }
@@ -170,6 +231,7 @@ function gerarLojaDoDia() {
   const d1Idx = rand(todosItens.length, 6);
 
   let d2Idx = rand(todosItens.length, 7);
+
   if (d2Idx === d1Idx) {
     d2Idx = (d1Idx + 1) % todosItens.length;
   }
